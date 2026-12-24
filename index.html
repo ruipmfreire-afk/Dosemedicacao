@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PediDose — Medicação Infantil</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f5ff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--primary-soft);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Storage warning banner */
+    .warning-banner {
+      background: var(--warning-soft);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .warning-banner.show { display: block; }
+
+    /* Profiles Bar */
+    .profiles-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .profile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px 6px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      font-size: 0.9rem;
+    }
+    .profile-chip.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      font-weight: 600;
+    }
+    .profile-chip-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .profile-chip.active .profile-chip-meta {
+      color: #1e40af;
+    }
+    .icon-btn-sm {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+    .icon-btn-sm:hover { background: rgba(0,0,0,0.08); color: var(--text); }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-secondary:hover { background: var(--surface-alt); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; border-radius: 8px; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .med-title { font-size: 1.12rem; font-weight: 700; }
+    .med-dose { color: var(--primary); font-weight: 700; font-size: 0.95rem; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary-hover); }
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-amber { background: var(--warning-soft); color: var(--warning); }
+    .badge-gray { background: #f1f5f9; color: var(--text-muted); }
+
+    .countdown-box {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+    .countdown-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary-hover);
+    }
+
+    /* Progress bar */
+    .progress-wrap { margin: 10px 0; }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .progress-fill.done { background: var(--success); }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Section Header */
+    .section-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .section-title { font-size: 1.1rem; font-weight: 700; }
+
+    /* Empty State */
+    .empty {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .calc-box {
+      background: var(--surface-alt);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .calc-result {
+      background: #fff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .calc-result strong { font-size: 1.2rem; color: var(--primary-hover); }
+
+    /* History Table/List */
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .filters-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .filters-row select { width: auto; min-width: 170px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-title { font-size: 1.15rem; font-weight: 700; }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Alarm Modal */
+    .alarm-pulse {
+      border: 3px solid var(--warning);
+      text-align: center;
+    }
+    .alarm-icon { font-size: 3rem; margin-bottom: 8px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Footer */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 16px;
+      margin-top: 24px;
+    }
+    .footer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.5 20.5 10 21a2 2 0 0 1-2.828 0L3 16.828a2 2 0 0 1 0-2.828l9-9a2 2 0 0 1 2.828 0l4.172 4.172a2 2 0 0 1 0 2.828l-.5.5"/>
+            <path d="m8.5 8.5 7 7"/>
+            <path d="M16 19h6"/>
+            <path d="M19 16v6"/>
+          </svg>
+        </div>
+        <span>PediDose</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-secondary btn-sm" id="btnNotif" type="button">Ativar Notificações</button>
+        <button class="btn btn-primary btn-sm" id="btnNewProfile" type="button">+ Perfil</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="storageWarning" class="warning-banner">
+      <strong>Atenção:</strong> O navegador ou esta página incorporada (ex.: Google Sites) está a bloquear o armazenamento local. Os dados funcionam nesta sessão, mas use <strong>Exportar Backup (.json)</strong> no rodapé ou abra o ficheiro diretamente / via GitHub Pages para guardar permanentemente.
+    </div>
+
+    <!-- Profiles Bar -->
+    <div class="profiles-bar" id="profilesBar"></div>
+
+    <!-- Tabs -->
+    <nav class="tabs" aria-label="Secções">
+      <button class="tab-btn active" data-tab="meds" type="button">Medicação &amp; Alarmes</button>
+      <button class="tab-btn" data-tab="calc" type="button">Calculadora (kg)</button>
+      <button class="tab-btn" data-tab="history" type="button">Histórico</button>
+      <button class="tab-btn" data-tab="base" type="button">Medicamentos Base</button>
+    </nav>
+
+    <!-- Tab 1: Meds & Alarms -->
+    <section id="tab-meds" class="tab-panel active">
+      <div class="section-top">
+        <h2 class="section-title" id="medsSectionTitle">Medicações Ativas</h2>
+        <button class="btn btn-primary" id="btnNewMed" type="button">+ Nova Medicação</button>
+      </div>
+      <div id="medsList"></div>
+    </section>
+
+    <!-- Tab 2: Calculator -->
+    <section id="tab-calc" class="tab-panel">
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom: 12px;">Calculadora de Dosagem por Peso</h2>
+        <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
+          Ferramenta de apoio informativo. Confirme sempre a dose na bula do medicamento ou com o pediatra/farmacêutico.
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="calcWeight">Peso da criança (kg)</label>
+            <input type="number" id="calcWeight" step="0.1" min="1" placeholder="Ex: 19">
+          </div>
+          <div class="form-group">
+            <label for="calcBaseMed">Medicamento</label>
+            <select id="calcBaseMed"></select>
+          </div>
+        </div>
+        <div id="calcOutput"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: History -->
+    <section id="tab-history" class="tab-panel">
+      <div class="section-top">
+        <h2 class="section-title">Histórico de Doses Tomadas</h2>
+      </div>
+      <div class="filters-row">
+        <select id="histFilterChild"><option value="all">Todas as crianças</option></select>
+        <select id="histFilterMed"><option value="all">Todos os medicamentos</option></select>
+      </div>
+      <div id="historySummary" style="margin-bottom: 12px; font-size: 0.9rem; color: var(--text-muted);"></div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- Tab 4: Base Medications -->
+    <section id="tab-base" class="tab-panel">
+      <div class="section-top">
+        <h2 class="section-title">Medicamentos Base (Calculadora)</h2>
+        <button class="btn btn-primary" id="btnNewBaseMed" type="button">+ Adicionar Medicamento Base</button>
+      </div>
+      <div id="baseMedsList"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>PediDose — Dados guardados localmente no seu dispositivo.</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" id="btnExport" type="button">Exportar Backup (.json)</button>
+        <button class="btn btn-secondary btn-sm" id="btnImport" type="button">Importar Backup</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;">
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Profile -->
+  <div class="modal-backdrop" id="modalProfile">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalProfileTitle">Novo Perfil</h3>
+        <button class="icon-btn-sm" data-close="modalProfile" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <form id="formProfile">
+        <input type="hidden" id="profileId">
+        <div class="form-group">
+          <label for="profileName">Nome da criança</label>
+          <input type="text" id="profileName" required placeholder="Ex: Francisco">
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="profileAge">Idade</label>
+            <input type="text" id="profileAge" placeholder="Ex: 5 anos">
+          </div>
+          <div class="form-group">
+            <label for="profileWeight">Peso (kg)</label>
+            <input type="number" id="profileWeight" step="0.1" min="1" required placeholder="Ex: 19">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-danger" id="btnDeleteProfile" type="button" style="margin-right:auto; display:none;">Eliminar</button>
+          <button class="btn btn-secondary" data-close="modalProfile" type="button">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar Perfil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Medication -->
+  <div class="modal-backdrop" id="modalMed">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalMedTitle">Nova Medicação</h3>
+        <button class="icon-btn-sm" data-close="modalMed" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <form id="formMed">
+        <input type="hidden" id="medId">
+
+        <!-- Embedded Quick Calculator -->
+        <div class="calc-box">
+          <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px; color: var(--primary-hover);">
+            Calcular dose pelo peso (opcional)
+          </div>
+          <div class="form-grid">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="medCalcWeight">Peso (kg)</label>
+              <input type="number" id="medCalcWeight" step="0.1" min="1">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="medCalcSelect">Medicamento base</label>
+              <select id="medCalcSelect"></select>
+            </div>
+          </div>
+          <div id="medCalcResult" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="medName">Nome do medicamento</label>
+          <input type="text" id="medName" required placeholder="Ex: Ben-u-ron Xarope 40 mg/ml">
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="medDose">Dose (ml / mg / gotas)</label>
+            <input type="text" id="medDose" required placeholder="Ex: 7,1 ml">
+          </div>
+          <div class="form-group">
+            <label for="medFreq">Frequência (horas)</label>
+            <input type="number" id="medFreq" min="1" max="72" value="8" required>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="medTotalDoses">Total de doses a tomar (opcional)</label>
+            <input type="number" id="medTotalDoses" min="1" placeholder="Ex: 15">
+          </div>
+          <div class="form-group">
+            <label for="medNextTime">Próxima toma (hora)</label>
+            <input type="time" id="medNextTime">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="medNotes">Notas</label>
+          <textarea id="medNotes" rows="2" placeholder="Ex: Dar após as refeições"></textarea>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="medAlarmEnabled" checked style="width:auto;">
+          <label for="medAlarmEnabled" style="margin:0;">Ativar alarme neste browser</label>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="modalMed" type="button">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar Medicação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Base Medication -->
+  <div class="modal-backdrop" id="modalBaseMed">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalBaseMedTitle">Adicionar Medicamento Base</h3>
+        <button class="icon-btn-sm" data-close="modalBaseMed" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <form id="formBaseMed">
+        <input type="hidden" id="baseMedId">
+        <div class="form-group">
+          <label for="baseMedName">Nome e concentração</label>
+          <input type="text" id="baseMedName" required placeholder="Ex: Ibuprofeno 20 mg/ml">
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="baseMedMgKg">Dose (mg por kg)</label>
+            <input type="number" id="baseMedMgKg" step="0.1" min="0.1" required placeholder="Ex: 10">
+          </div>
+          <div class="form-group">
+            <label for="baseMedConc">Concentração (mg por ml)</label>
+            <input type="number" id="baseMedConc" step="0.1" min="0.1" required placeholder="Ex: 20">
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="baseMedFreq">Frequência recomendada (h)</label>
+            <input type="number" id="baseMedFreq" min="1" max="72" value="8" required>
+          </div>
+          <div class="form-group">
+            <label for="baseMedMax">Máx. por toma (mg, opcional)</label>
+            <input type="number" id="baseMedMax" min="1" placeholder="Ex: 400">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="baseMedNotes">Notas</label>
+          <input type="text" id="baseMedNotes" placeholder="Ex: Dar com comida">
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="modalBaseMed" type="button">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Alarm Ringing -->
+  <div class="modal-backdrop" id="modalAlarm">
+    <div class="modal alarm-pulse">
+      <div class="alarm-icon">⏰</div>
+      <h3 class="modal-title" style="margin-bottom:6px;">Hora da Medicação!</h3>
+      <p id="alarmText" style="font-size:1.05rem; margin-bottom:18px;"></p>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-secondary" id="btnSnooze" type="button">Adiar 10 min</button>
+        <button class="btn btn-success" id="btnAlarmTake" type="button">Dar Dose (Registar)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "pedidose_data_v3";
+      let storageAvailable = true;
+      let activeAlarmMedId = null;
+
+      function checkStorage() {
+        try {
+          const test = "__pedidose_test__";
+          localStorage.setItem(test, test);
+          localStorage.removeItem(test);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      const defaultData = {
+        activeChildId: "child-1",
+        children: [
+          { id: "child-1", name: "Francisco", age: "5 anos", weight: 19 }
+        ],
+        baseMeds: [
+          { id: "bm-1", name: "Paracetamol Xarope (40 mg/ml)", mgPerKg: 15, mgPerMl: 40, freqHours: 6, maxMg: 1000, notes: "De 6/6h ou 8/8h conforme indicação médica." },
+          { id: "bm-2", name: "Ibuprofeno Xarope (20 mg/ml)", mgPerKg: 7.5, mgPerMl: 20, freqHours: 8, maxMg: 400, notes: "Dar preferencialmente após as refeições." },
+          { id: "bm-3", name: "Ibuprofeno Xarope (40 mg/ml)", mgPerKg: 7.5, mgPerMl: 40, freqHours: 8, maxMg: 400, notes: "Formulação concentrada; validar volume com cuidado." }
+        ],
+        meds: [
+          {
+            id: "med-1",
+            childId: "child-1",
+            name: "Paracetamol Xarope (40 mg/ml)",
+            dose: "7,1 ml (285 mg)",
+            freqHours: 6,
+            totalDoses: 12,
+            takenDoses: 1,
+            nextDoseAt: Date.now() + 3 * 3600 * 1000,
+            alarmEnabled: true,
+            notes: "Exemplo inicial — pode editar ou eliminar."
+          }
+        ],
+        history: [
+          {
+            id: "hist-1",
+            childId: "child-1",
+            medId: "med-1",
+            medName: "Paracetamol Xarope (40 mg/ml)",
+            dose: "7,1 ml (285 mg)",
+            doseNumber: 1,
+            totalDoses: 12,
+            takenAt: Date.now() - 3 * 3600 * 1000
+          }
+        ]
+      };
+
+      function loadState() {
+        storageAvailable = checkStorage();
+        if (!storageAvailable) {
+          document.getElementById("storageWarning").classList.add("show");
+          return JSON.parse(JSON.stringify(defaultData));
+        }
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+            return JSON.parse(JSON.stringify(defaultData));
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed.children || !parsed.children.length) {
+            return JSON.parse(JSON.stringify(defaultData));
+          }
+          return parsed;
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultData));
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        if (!storageAvailable) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          document.getElementById("storageWarning").classList.add("show");
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function uid(prefix) {
+        return prefix + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "").replace(/[&<>"']/g, function (m) {
+          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m];
+        });
+      }
+
+      function getActiveChild() {
+        return state.children.find(c => c.id === state.activeChildId) || state.children[0];
+      }
+
+      function formatCountdown(ms) {
+        if (ms <= 0) return "AGORA";
+        const totalSec = Math.floor(ms / 1000);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function formatDateTime(ts) {
+        const d = new Date(ts);
+        return d.toLocaleDateString("pt-PT") + " às " + d.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.18);
+            gain.gain.setValueAtTime(0.08, now + i * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.18);
+            osc.stop(now + i * 0.18 + 0.38);
+          });
+        } catch (e) {}
+      }
+
+      function openModal(id) { document.getElementById(id).classList.add("open"); }
+      function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+      // Renderers
+      function renderProfiles() {
+        const bar = document.getElementById("profilesBar");
+        bar.innerHTML = "";
+        state.children.forEach(c => {
+          const chip = document.createElement("div");
+          chip.className = "profile-chip" + (c.id === state.activeChildId ? " active" : "");
+          chip.innerHTML = `
+            <span class="profile-click">
+              ${escapeHtml(c.name)}
+              <span class="profile-chip-meta">(${escapeHtml(c.weight)} kg${c.age ? " • " + escapeHtml(c.age) : ""})</span>
+            </span>
+            <button class="icon-btn-sm edit-profile-btn" type="button" title="Editar perfil" aria-label="Editar perfil">✎</button>
+          `;
+          chip.querySelector(".profile-click").addEventListener("click", () => {
+            state.activeChildId = c.id;
+            saveState();
+            renderAll();
+            showToast("Perfil ativo: " + c.name);
+          });
+          chip.querySelector(".edit-profile-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            openProfileModal(c);
+          });
+          bar.appendChild(chip);
+        });
+      }
+
+      function renderMeds() {
+        const child = getActiveChild();
+        document.getElementById("medsSectionTitle").textContent = child
+          ? "Medicações de " + child.name
+          : "Medicações Ativas";
+
+        const list = document.getElementById("medsList");
+        const meds = state.meds.filter(m => child && m.childId === child.id);
+        if (!meds.length) {
+          list.innerHTML = `<div class="empty">Nenhuma medicação registada para este perfil.<br>Clique em <strong>+ Nova Medicação</strong> para começar.</div>`;
+          return;
+        }
+
+        list.innerHTML = "";
+        meds.forEach(m => {
+          const taken = m.takenDoses || 0;
+          const total = m.totalDoses ? Number(m.totalDoses) : null;
+          const isDone = total !== null && taken >= total;
+          const pct = total ? Math.min(100, Math.round((taken / total) * 100)) : 0;
+          const remaining = m.nextDoseAt - Date.now();
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="card-header">
+              <div>
+                <div class="med-title">${escapeHtml(m.name)}</div>
+                <div class="med-dose">${escapeHtml(m.dose)} • a cada ${m.freqHours}h</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${isDone ? `<span class="badge badge-green">Tratamento concluído</span>` : ""}
+                <span class="badge ${m.alarmEnabled && !isDone ? "badge-blue" : "badge-gray"}">
+                  ${m.alarmEnabled && !isDone ? "Alarme ativo" : "Alarme desligado"}
+                </span>
+              </div>
+            </div>
+
+            ${total !== null ? `
+              <div class="progress-wrap">
+                <div class="progress-label">
+                  <span>Progresso: ${taken} / ${total} doses tomadas</span>
+                  <span>${pct}%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill ${isDone ? "done" : ""}" style="width:${pct}%"></div>
+                </div>
+              </div>
+            ` : `<div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:6px;">Doses tomadas: <strong>${taken}</strong></div>`}
+
+            ${!isDone ? `
+              <div class="countdown-box">
+                <div>
+                  <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">PRÓXIMA TOMA</div>
+                  <div style="font-size:0.88rem; font-weight:600;">${formatDateTime(m.nextDoseAt)}</div>
+                </div>
+                <div class="countdown-time" data-countdown="${m.id}">${formatCountdown(remaining)}</div>
+              </div>
+            ` : ""}
+
+            ${m.notes ? `<div style="font-size:0.86rem; color:var(--text-muted); margin-top:6px;">Notas: ${escapeHtml(m.notes)}</div>` : ""}
+
+            <div class="card-actions">
+              <button class="btn btn-success btn-sm" data-action="take" data-id="${m.id}" type="button">Registar Toma</button>
+              <button class="btn btn-secondary btn-sm" data-action="toggle-alarm" data-id="${m.id}" type="button">${m.alarmEnabled ? "Desativar Alarme" : "Ativar Alarme"}</button>
+              <button class="btn btn-secondary btn-sm" data-action="edit" data-id="${m.id}" type="button">Editar</button>
+              <button class="btn btn-danger btn-sm" data-action="delete" data-id="${m.id}" type="button">Eliminar</button>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+
+        list.querySelectorAll("button[data-action]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const action = btn.getAttribute("data-action");
+            const id = btn.getAttribute("data-id");
+            if (action === "take") recordDose(id);
+            else if (action === "toggle-alarm") toggleAlarm(id);
+            else if (action === "edit") openMedModal(state.meds.find(x => x.id === id));
+            else if (action === "delete") deleteMed(id);
+          });
+        });
+      }
+
+      function computeDose(weight, baseMed) {
+        if (!weight || weight <= 0 || !baseMed) return null;
+        let mg = weight * baseMed.mgPerKg;
+        let capped = false;
+        if (baseMed.maxMg && mg > baseMed.maxMg) {
+          mg = baseMed.maxMg;
+          capped = true;
+        }
+        const ml = mg / baseMed.mgPerMl;
+        return { mg: Math.round(mg), ml: Number(ml.toFixed(1)), capped };
+      }
+
+      function renderCalcSelects() {
+        const calcSelect = document.getElementById("calcBaseMed");
+        const medCalcSelect = document.getElementById("medCalcSelect");
+        const optionsHtml = `<option value="">-- Selecione um medicamento --</option>` +
+          state.baseMeds.map(bm => `<option value="${bm.id}">${escapeHtml(bm.name)}</option>`).join("");
+        calcSelect.innerHTML = optionsHtml;
+        medCalcSelect.innerHTML = optionsHtml;
+
+        const child = getActiveChild();
+        if (child && !document.getElementById("calcWeight").value) {
+          document.getElementById("calcWeight").value = child.weight;
+        }
+        updateMainCalculator();
+      }
+
+      function updateMainCalculator() {
+        const weight = parseFloat(document.getElementById("calcWeight").value);
+        const bmId = document.getElementById("calcBaseMed").value;
+        const out = document.getElementById("calcOutput");
+        const bm = state.baseMeds.find(x => x.id === bmId);
+        const res = computeDose(weight, bm);
+        if (!res) {
+          out.innerHTML = `<div style="font-size:0.88rem; color:var(--text-muted);">Introduza o peso e escolha um medicamento para calcular a dose.</div>`;
+          return;
+        }
+        out.innerHTML = `
+          <div class="calc-result">
+            <div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">Dose estimada (${weight} kg)</div>
+              <strong>${String(res.ml).replace(".", ",")} ml (${res.mg} mg)</strong>
+              <div style="font-size:0.82rem; color:var(--text-muted);">
+                Frequência sugerida: a cada ${bm.freqHours}h ${res.capped ? "• Dose máxima aplicada" : ""}
+              </div>
+              ${bm.notes ? `<div style="font-size:0.82rem; color:var(--text-muted);">${escapeHtml(bm.notes)}</div>` : ""}
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnUseCalcDose" type="button">Usar na Medicação</button>
+          </div>
+        `;
+        document.getElementById("btnUseCalcDose").addEventListener("click", () => {
+          openMedModal(null, {
+            name: bm.name,
+            dose: String(res.ml).replace(".", ",") + " ml (" + res.mg + " mg)",
+            freqHours: bm.freqHours,
+            notes: bm.notes || ""
+          });
+        });
+      }
+
+      function updateEmbeddedMedCalculator() {
+        const weight = parseFloat(document.getElementById("medCalcWeight").value);
+        const bmId = document.getElementById("medCalcSelect").value;
+        const out = document.getElementById("medCalcResult");
+        const bm = state.baseMeds.find(x => x.id === bmId);
+        const res = computeDose(weight, bm);
+        if (!res) { out.innerHTML = ""; return; }
+        out.innerHTML = `
+          <div class="calc-result" style="margin-top:6px;">
+            <span style="font-size:0.88rem;"><strong>${String(res.ml).replace(".", ",")} ml</strong> (${res.mg} mg) • ${bm.freqHours}/${bm.freqHours}h</span>
+            <button class="btn btn-primary btn-sm" id="btnApplyEmbeddedCalc" type="button">Aplicar</button>
+          </div>
+        `;
+        document.getElementById("btnApplyEmbeddedCalc").addEventListener("click", () => {
+          document.getElementById("medName").value = bm.name;
+          document.getElementById("medDose").value = String(res.ml).replace(".", ",") + " ml (" + res.mg + " mg)";
+          document.getElementById("medFreq").value = bm.freqHours;
+          if (bm.notes) document.getElementById("medNotes").value = bm.notes;
+          showToast("Dose aplicada ao formulário!");
+        });
+      }
+
+      function renderBaseMeds() {
+        const list = document.getElementById("baseMedsList");
+        if (!state.baseMeds.length) {
+          list.innerHTML = `<div class="empty">Nenhum medicamento base registado.</div>`;
+          return;
+        }
+        list.innerHTML = "";
+        state.baseMeds.forEach(bm => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="card-header" style="margin-bottom:6px;">
+              <div>
+                <div class="med-title">${escapeHtml(bm.name)}</div>
+                <div style="font-size:0.86rem; color:var(--text-muted);">
+                  ${bm.mgPerKg} mg/kg • ${bm.mgPerMl} mg/ml • a cada ${bm.freqHours}h ${bm.maxMg ? "• Máx. " + bm.maxMg + " mg" : ""}
+                </div>
+                ${bm.notes ? `<div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">${escapeHtml(bm.notes)}</div>` : ""}
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-secondary btn-sm" data-bm-edit="${bm.id}" type="button">Editar</button>
+                <button class="btn btn-danger btn-sm" data-bm-del="${bm.id}" type="button">Eliminar</button>
+              </div>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+        list.querySelectorAll("[data-bm-edit]").forEach(b => {
+          b.addEventListener("click", () => openBaseMedModal(state.baseMeds.find(x => x.id === b.dataset.bmEdit)));
+        });
+        list.querySelectorAll("[data-bm-del]").forEach(b => {
+          b.addEventListener("click", () => {
+            if (!confirm("Eliminar este medicamento base?")) return;
+            state.baseMeds = state.baseMeds.filter(x => x.id !== b.dataset.bmDel);
+            saveState();
+            renderBaseMeds();
+            renderCalcSelects();
+          });
+        });
+      }
+
+      function renderHistory() {
+        const fc = document.getElementById("histFilterChild");
+        const fm = document.getElementById("histFilterMed");
+        const curChild = fc.value || "all";
+        const curMed = fm.value || "all";
+
+        fc.innerHTML = `<option value="all">Todas as crianças</option>` +
+          state.children.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+        fc.value = curChild;
+
+        const medNames = [...new Set(state.history.map(h => h.medName))];
+        fm.innerHTML = `<option value="all">Todos os medicamentos</option>` +
+          medNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+        fm.value = curMed;
+
+        const filtered = state.history
+          .filter(h => (fc.value === "all" || h.childId === fc.value) && (fm.value === "all" || h.medName === fm.value))
+          .sort((a, b) => b.takenAt - a.takenAt);
+
+        document.getElementById("historySummary").textContent = `Total de registos: ${filtered.length} toma(s)`;
+        const list = document.getElementById("historyList");
+        if (!filtered.length) {
+          list.innerHTML = `<div class="empty">Ainda não há tomas registadas para este filtro.</div>`;
+          return;
+        }
+        list.innerHTML = "";
+        filtered.forEach(h => {
+          const child = state.children.find(c => c.id === h.childId);
+          const item = document.createElement("div");
+          item.className = "history-item";
+          item.innerHTML = `
+            <div>
+              <div style="font-weight:700;">${escapeHtml(h.medName)} <span class="badge badge-blue">Toma ${h.doseNumber}${h.totalDoses ? " de " + h.totalDoses : ""}</span></div>
+              <div style="font-size:0.84rem; color:var(--text-muted);">
+                ${child ? escapeHtml(child.name) : "Perfil removido"} • ${escapeHtml(h.dose)} • ${formatDateTime(h.takenAt)}
+              </div>
+            </div>
+            <button class="btn btn-danger btn-sm" data-del-hist="${h.id}" type="button">Apagar</button>
+          `;
+          list.appendChild(item);
+        });
+        list.querySelectorAll("[data-del-hist]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.delHist;
+            const rec = state.history.find(x => x.id === id);
+            if (!rec) return;
+            state.history = state.history.filter(x => x.id !== id);
+            const med = state.meds.find(m => m.id === rec.medId);
+            if (med && med.takenDoses > 0) med.takenDoses--;
+            saveState();
+            renderHistory();
+            renderMeds();
+            showToast("Registo apagado e contador atualizado.");
+          });
+        });
+      }
+
+      function renderAll() {
+        renderProfiles();
+        renderMeds();
+        renderCalcSelects();
+        renderBaseMeds();
+        renderHistory();
+      }
+
+      // Actions
+      function openProfileModal(child) {
+        document.getElementById("modalProfileTitle").textContent = child ? "Editar Perfil" : "Novo Perfil";
+        document.getElementById("profileId").value = child ? child.id : "";
+        document.getElementById("profileName").value = child ? child.name : "";
+        document.getElementById("profileAge").value = child ? (child.age || "") : "";
+        document.getElementById("profileWeight").value = child ? child.weight : "";
+        const delBtn = document.getElementById("btnDeleteProfile");
+        delBtn.style.display = child && state.children.length > 1 ? "inline-flex" : "none";
+        openModal("modalProfile");
+      }
+
+      function openMedModal(med, prefill) {
+        const child = getActiveChild();
+        document.getElementById("modalMedTitle").textContent = med ? "Editar Medicação" : "Nova Medicação";
+        document.getElementById("medId").value = med ? med.id : "";
+        document.getElementById("medName").value = med ? med.name : (prefill ? prefill.name : "");
+        document.getElementById("medDose").value = med ? med.dose : (prefill ? prefill.dose : "");
+        document.getElementById("medFreq").value = med ? med.freqHours : (prefill ? prefill.freqHours : 8);
+        document.getElementById("medTotalDoses").value = med && med.totalDoses ? med.totalDoses : "";
+        document.getElementById("medNotes").value = med ? (med.notes || "") : (prefill ? prefill.notes : "");
+        document.getElementById("medAlarmEnabled").checked = med ? !!med.alarmEnabled : true;
+        document.getElementById("medCalcWeight").value = child ? child.weight : "";
+        document.getElementById("medCalcSelect").value = "";
+        document.getElementById("medCalcResult").innerHTML = "";
+
+        const nextDate = med ? new Date(med.nextDoseAt) : new Date(Date.now() + 8 * 3600 * 1000);
+        document.getElementById("medNextTime").value =
+          String(nextDate.getHours()).padStart(2, "0") + ":" + String(nextDate.getMinutes()).padStart(2, "0");
+
+        openModal("modalMed");
+      }
+
+      function openBaseMedModal(bm) {
+        document.getElementById("modalBaseMedTitle").textContent = bm ? "Editar Medicamento Base" : "Adicionar Medicamento Base";
+        document.getElementById("baseMedId").value = bm ? bm.id : "";
+        document.getElementById("baseMedName").value = bm ? bm.name : "";
+        document.getElementById("baseMedMgKg").value = bm ? bm.mgPerKg : "";
+        document.getElementById("baseMedConc").value = bm ? bm.mgPerMl : "";
+        document.getElementById("baseMedFreq").value = bm ? bm.freqHours : 8;
+        document.getElementById("baseMedMax").value = bm && bm.maxMg ? bm.maxMg : "";
+        document.getElementById("baseMedNotes").value = bm ? (bm.notes || "") : "";
+        openModal("modalBaseMed");
+      }
+
+      function recordDose(medId) {
+        const med = state.meds.find(m => m.id === medId);
+        if (!med) return;
+        med.takenDoses = (med.takenDoses || 0) + 1;
+        med.nextDoseAt = Date.now() + med.freqHours * 3600 * 1000;
+        if (med.totalDoses && med.takenDoses >= Number(med.totalDoses)) {
+          med.alarmEnabled = false;
+        }
+        state.history.push({
+          id: uid("hist"),
+          childId: med.childId,
+          medId: med.id,
+          medName: med.name,
+          dose: med.dose,
+          doseNumber: med.takenDoses,
+          totalDoses: med.totalDoses ? Number(med.totalDoses) : null,
+          takenAt: Date.now()
+        });
+        saveState();
+        renderMeds();
+        renderHistory();
+        showToast(`Toma ${med.takenDoses} registada!`);
+      }
+
+      function toggleAlarm(medId) {
+        const med = state.meds.find(m => m.id === medId);
+        if (!med) return;
+        med.alarmEnabled = !med.alarmEnabled;
+        saveState();
+        renderMeds();
+      }
+
+      function deleteMed(medId) {
+        if (!confirm("Eliminar esta medicação?")) return;
+        state.meds = state.meds.filter(m => m.id !== medId);
+        saveState();
+        renderMeds();
+      }
+
+      // Event Listeners
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+
+      document.getElementById("btnNewProfile").addEventListener("click", () => openProfileModal(null));
+      document.getElementById("btnNewMed").addEventListener("click", () => openMedModal(null));
+      document.getElementById("btnNewBaseMed").addEventListener("click", () => openBaseMedModal(null));
+
+      document.getElementById("btnDeleteProfile").addEventListener("click", () => {
+        const id = document.getElementById("profileId").value;
+        if (!id || state.children.length <= 1) return;
+        if (!confirm("Eliminar este perfil e as suas medicações?")) return;
+        state.children = state.children.filter(c => c.id !== id);
+        state.meds = state.meds.filter(m => m.childId !== id);
+        state.activeChildId = state.children[0].id;
+        saveState();
+        closeModal("modalProfile");
+        renderAll();
+      });
+
+      document.getElementById("formProfile").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("profileId").value;
+        const name = document.getElementById("profileName").value.trim();
+        const age = document.getElementById("profileAge").value.trim();
+        const weight = parseFloat(document.getElementById("profileWeight").value);
+        if (id) {
+          const child = state.children.find(c => c.id === id);
+          if (child) { child.name = name; child.age = age; child.weight = weight; }
+        } else {
+          const newId = uid("child");
+          state.children.push({ id: newId, name, age, weight });
+          state.activeChildId = newId;
+        }
+        saveState();
+        closeModal("modalProfile");
+        renderAll();
+        showToast("Perfil guardado!");
+      });
+
+      document.getElementById("formMed").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const child = getActiveChild();
+        if (!child) return;
+        const id = document.getElementById("medId").value;
+        const name = document.getElementById("medName").value.trim();
+        const dose = document.getElementById("medDose").value.trim();
+        const freqHours = parseInt(document.getElementById("medFreq").value, 10) || 8;
+        const totalDosesRaw = document.getElementById("medTotalDoses").value;
+        const totalDoses = totalDosesRaw ? parseInt(totalDosesRaw, 10) : null;
+        const notes = document.getElementById("medNotes").value.trim();
+        const alarmEnabled = document.getElementById("medAlarmEnabled").checked;
+        const timeVal = document.getElementById("medNextTime").value;
+
+        let nextDoseAt = Date.now() + freqHours * 3600 * 1000;
+        if (timeVal) {
+          const [hh, mm] = timeVal.split(":").map(Number);
+          const d = new Date();
+          d.setHours(hh, mm, 0, 0);
+          if (d.getTime() < Date.now() - 60000) d.setDate(d.getDate() + 1);
+          nextDoseAt = d.getTime();
+        }
+
+        if (id) {
+          const m = state.meds.find(x => x.id === id);
+          if (m) {
+            m.name = name; m.dose = dose; m.freqHours = freqHours;
+            m.totalDoses = totalDoses; m.notes = notes;
+            m.alarmEnabled = alarmEnabled; m.nextDoseAt = nextDoseAt;
+          }
+        } else {
+          state.meds.push({
+            id: uid("med"),
+            childId: child.id,
+            name, dose, freqHours, totalDoses,
+            takenDoses: 0, nextDoseAt, alarmEnabled, notes
+          });
+        }
+        saveState();
+        closeModal("modalMed");
+        renderMeds();
+        showToast("Medicação guardada!");
+      });
+
+      document.getElementById("formBaseMed").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("baseMedId").value;
+        const item = {
+          id: id || uid("bm"),
+          name: document.getElementById("baseMedName").value.trim(),
+          mgPerKg: parseFloat(document.getElementById("baseMedMgKg").value),
+          mgPerMl: parseFloat(document.getElementById("baseMedConc").value),
+          freqHours: parseInt(document.getElementById("baseMedFreq").value, 10) || 8,
+          maxMg: document.getElementById("baseMedMax").value ? parseFloat(document.getElementById("baseMedMax").value) : null,
+          notes: document.getElementById("baseMedNotes").value.trim()
+        };
+        if (id) {
+          const idx = state.baseMeds.findIndex(x => x.id === id);
+          if (idx >= 0) state.baseMeds[idx] = item;
+        } else {
+          state.baseMeds.push(item);
+        }
+        saveState();
+        closeModal("modalBaseMed");
+        renderBaseMeds();
+        renderCalcSelects();
+        showToast("Medicamento base guardado!");
+      });
+
+      document.getElementById("calcWeight").addEventListener("input", updateMainCalculator);
+      document.getElementById("calcBaseMed").addEventListener("change", updateMainCalculator);
+      document.getElementById("medCalcWeight").addEventListener("input", updateEmbeddedMedCalculator);
+      document.getElementById("medCalcSelect").addEventListener("change", updateEmbeddedMedCalculator);
+      document.getElementById("histFilterChild").addEventListener("change", renderHistory);
+      document.getElementById("histFilterMed").addEventListener("change", renderHistory);
+
+      // Notifications
+      document.getElementById("btnNotif").addEventListener("click", () => {
+        if (!("Notification" in window)) {
+          showToast("Notificações não suportadas neste browser.");
+          return;
+        }
+        Notification.requestPermission().then(p => {
+          showToast(p === "granted" ? "Notificações ativadas!" : "Permissão negada.");
+        });
+      });
+
+      // Alarm Modal Actions
+      document.getElementById("btnSnooze").addEventListener("click", () => {
+        const med = state.meds.find(m => m.id === activeAlarmMedId);
+        if (med) {
+          med.nextDoseAt = Date.now() + 10 * 60 * 1000;
+          saveState();
+        }
+        activeAlarmMedId = null;
+        closeModal("modalAlarm");
+        renderMeds();
+      });
+      document.getElementById("btnAlarmTake").addEventListener("click", () => {
+        if (activeAlarmMedId) recordDose(activeAlarmMedId);
+        activeAlarmMedId = null;
+        closeModal("modalAlarm");
+      });
+
+      // Backup Export / Import
+      document.getElementById("btnExport").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `pedidose-backup-${dateStr}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+      document.getElementById("btnImport").addEventListener("click", () => {
+        document.getElementById("importFile").click();
+      });
+      document.getElementById("importFile").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed.children || !Array.isArray(parsed.children)) throw new Error("Inválido");
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast("Backup importado com sucesso!");
+          } catch (err) {
+            showToast("Ficheiro de backup inválido.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      // Countdown & Alarm Ticker
+      setInterval(() => {
+        const now = Date.now();
+        document.querySelectorAll("[data-countdown]").forEach(el => {
+          const med = state.meds.find(m => m.id === el.dataset.countdown);
+          if (!med) return;
+          el.textContent = formatCountdown(med.nextDoseAt - now);
+        });
+        if (!activeAlarmMedId) {
+          const due = state.meds.find(m => {
+            const done = m.totalDoses && (m.takenDoses || 0) >= Number(m.totalDoses);
+            return m.alarmEnabled && !done && m.nextDoseAt <= now;
+          });
+          if (due) {
+            activeAlarmMedId = due.id;
+            const child = state.children.find(c => c.id === due.childId);
+            document.getElementById("alarmText").textContent =
+              `${child ? child.name + ": " : ""}${due.name} — ${due.dose}`;
+            openModal("modalAlarm");
+            playChime();
+            if ("Notification" in window && Notification.permission === "granted") {
+              try {
+                new Notification("PediDose — Hora da Medicação", {
+                  body: `${child ? child.name + ": " : ""}${due.name} (${due.dose})`
+                });
+              } catch (e) {}
+            }
+          }
+        }
+      }, 1000);
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
